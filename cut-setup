@@ -92,7 +92,49 @@ if current != rendered:
 PY
 }
 
+COMMAND_HEADER='<!-- managed by agentcut -->'
+COMMAND_BODY='<!-- managed by agentcut -->
+Investigate $ARGUMENTS:
+1. Slice the failing command output or log file with `logcut` (`slice`, `test`, or `build`) to get redacted errors and surviving app frames.
+2. Take the surviving symbols and each `path:line` reference from that report.
+3. Call `treecut slice_symbol` on those symbols to see their definitions and callers.
+4. Propose the smallest fix that makes the failing case pass, and add a test.'
+
+write_command() {
+  local path="$1" frontmatter="$2" tmp
+  if [[ -f "$path" ]]; then
+    if ! head -n 3 "$path" | grep -qF "$COMMAND_HEADER" && ((force == 0)); then
+      echo "keeping existing $path" >&2
+      return
+    fi
+  fi
+  if ((dry_run == 1)); then
+    echo "would write $path" >&2
+    return
+  fi
+  mkdir -p "$(dirname "$path")"
+  tmp="$path.cut-setup.tmp"
+  printf '%s\n%s\n' "$frontmatter" "$COMMAND_BODY" > "$tmp"
+  mv "$tmp" "$path"
+}
+
 mkdir -p "$root/.cursor"
-if ((want_opencode)); then merge_config "$root/opencode.json" opencode; fi
-if ((want_claude)); then merge_config "$root/.mcp.json" claude; fi
-if ((want_cursor)); then merge_config "$root/.cursor/mcp.json" cursor; fi
+if ((want_opencode)); then
+  merge_config "$root/opencode.json" opencode
+  write_command "$root/.opencode/commands/cut-debug.md" '---
+description: Debug a failure with logcut and treecut
+---'
+fi
+if ((want_claude)); then
+  merge_config "$root/.mcp.json" claude
+  write_command "$root/.claude/commands/cut-debug.md" '---
+description: Debug a failure with logcut and treecut
+---'
+fi
+if ((want_cursor)); then
+  merge_config "$root/.cursor/mcp.json" cursor
+  write_command "$root/.cursor/rules/cut-debug.mdc" '---
+description: Debug a failure with logcut and treecut
+alwaysApply: false
+---'
+fi

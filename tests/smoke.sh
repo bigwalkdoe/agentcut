@@ -106,7 +106,52 @@ smoke_dry_run() {
   echo "PASS: smoke_dry_run"
 }
 
+smoke_chained_command() {
+  local tmp file
+  tmp="$(mktemp -d)"
+  (
+    trap 'rm -rf "$tmp"' EXIT
+    mkdir -p "$tmp/.cursor"
+    cp "$ROOT/tests/fixtures/opencode.json" "$tmp/opencode.json"
+    cp "$ROOT/tests/fixtures/.mcp.json" "$tmp/.mcp.json"
+    cp "$ROOT/tests/fixtures/cursor-mcp.json" "$tmp/.cursor/mcp.json"
+
+    "$SETUP" --path "$tmp" --all >/dev/null
+    for file in "$tmp/.opencode/commands/cut-debug.md" "$tmp/.claude/commands/cut-debug.md" "$tmp/.cursor/rules/cut-debug.mdc"; do
+      [[ -f "$file" ]] || fail "missing command file: $file"
+      grep -q "managed by agentcut" "$file" || fail "missing managed header: $file"
+      grep -q "logcut" "$file" || fail "missing logcut step: $file"
+      grep -q "treecut slice_symbol" "$file" || fail "missing treecut step: $file"
+      grep -q "path:line" "$file" || fail "missing source reference: $file"
+    done
+  )
+  echo "PASS: smoke_chained_command"
+}
+
+smoke_unmanaged_command() {
+  local tmp file
+  tmp="$(mktemp -d)"
+  (
+    trap 'rm -rf "$tmp"' EXIT
+    mkdir -p "$tmp/.cursor" "$tmp/.claude/commands"
+    cp "$ROOT/tests/fixtures/opencode.json" "$tmp/opencode.json"
+    cp "$ROOT/tests/fixtures/.mcp.json" "$tmp/.mcp.json"
+    cp "$ROOT/tests/fixtures/cursor-mcp.json" "$tmp/.cursor/mcp.json"
+    file="$tmp/.claude/commands/cut-debug.md"
+    printf '%s\n' ' personal notes' > "$file"
+
+    "$SETUP" --path "$tmp" --all >/dev/null
+    [[ "$(cat "$file")" == ' personal notes' ]] || fail "unmanaged command was overwritten"
+
+    "$SETUP" --path "$tmp" --all --force >/dev/null
+    grep -q "managed by agentcut" "$file" || fail "force did not replace unmanaged command"
+  )
+  echo "PASS: smoke_unmanaged_command"
+}
+
 smoke_config_merge
 smoke_conflicting_entry
 smoke_invalid_json
 smoke_dry_run
+smoke_chained_command
+smoke_unmanaged_command
