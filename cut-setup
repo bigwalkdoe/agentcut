@@ -35,15 +35,26 @@ fi
 
 merge_config() {
   local path="$1" host="$2"
-  python3 - "$path" "$host" <<'PY'
+  python3 - "$path" "$host" "$dry_run" <<'PY'
 import json, os, sys
 
-path, host = sys.argv[1], sys.argv[2]
-with open(path, encoding="utf-8") as handle:
-    cfg = json.load(handle)
+path, host, dry_run = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    with open(path, encoding="utf-8") as handle:
+        cfg = json.load(handle)
+except (OSError, json.JSONDecodeError) as exc:
+    print(f"cut-setup: cannot read {path}: {exc}", file=sys.stderr)
+    sys.exit(2)
+if not isinstance(cfg, dict):
+    print(f"cut-setup: {path} must contain a JSON object", file=sys.stderr)
+    sys.exit(2)
 
 if host == "opencode":
-    container = cfg.setdefault("mcp", {}).setdefault("servers", {})
+    mcp = cfg.setdefault("mcp", {})
+    if not isinstance(mcp, dict):
+        print(f"cut-setup: {path}: mcp must be an object", file=sys.stderr)
+        sys.exit(2)
+    container = mcp.setdefault("servers", {})
     entries = {
         "treecut": {"type": "local", "command": ["treecut", "mcp"]},
         "logcut": {"type": "local", "command": ["logcut", "mcp"]},
@@ -54,16 +65,30 @@ else:
         "treecut": {"command": "treecut", "args": ["mcp"]},
         "logcut": {"command": "logcut", "args": ["mcp"]},
     }
+if not isinstance(container, dict):
+    print(f"cut-setup: {path}: server container must be an object", file=sys.stderr)
+    sys.exit(2)
 
-container.update(entries)
+for name, value in entries.items():
+    if name in container and container[name] != value:
+        print(f"keeping existing {path}: {name}", file=sys.stderr)
+    else:
+        container[name] = value
+
 rendered = json.dumps(cfg, indent=2, sort_keys=True) + "\n"
-with open(path, encoding="utf-8") as handle:
-    current = handle.read()
+try:
+    with open(path, encoding="utf-8") as handle:
+        current = handle.read()
+except FileNotFoundError:
+    current = ""
 if current != rendered:
-    tmp = path + ".cut-setup.tmp"
-    with open(tmp, "w", encoding="utf-8") as handle:
-        handle.write(rendered)
-    os.replace(tmp, path)
+    if dry_run == "1":
+        print(f"would write {path}", file=sys.stderr)
+    else:
+        tmp = path + ".cut-setup.tmp"
+        with open(tmp, "w", encoding="utf-8") as handle:
+            handle.write(rendered)
+        os.replace(tmp, path)
 PY
 }
 

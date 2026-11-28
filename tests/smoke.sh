@@ -48,4 +48,65 @@ PY
   echo "PASS: smoke_config_merge"
 }
 
+smoke_conflicting_entry() {
+  local tmp status
+  tmp="$(mktemp -d)"
+  (
+    trap 'rm -rf "$tmp"' EXIT
+    mkdir -p "$tmp/.cursor"
+    printf '%s\n' '{"mcp":{"servers":{"logcut":{"command":["wrong","mcp"]}}}}' > "$tmp/opencode.json"
+    cp "$ROOT/tests/fixtures/.mcp.json" "$tmp/.mcp.json"
+    cp "$ROOT/tests/fixtures/cursor-mcp.json" "$tmp/.cursor/mcp.json"
+
+    "$SETUP" --path "$tmp" --all >/dev/null 2>"$tmp/stderr" || true
+    python3 - "$tmp/opencode.json" <<'PY'
+import json, sys
+cfg = json.load(open(sys.argv[1]))
+assert cfg["mcp"]["servers"]["logcut"]["command"] == ["wrong", "mcp"], "conflicting entry was overwritten"
+PY
+    grep -q "keeping existing" "$tmp/stderr" || fail "no warning for conflicting entry"
+  )
+  echo "PASS: smoke_conflicting_entry"
+}
+
+smoke_invalid_json() {
+  local tmp before status
+  tmp="$(mktemp -d)"
+  (
+    trap 'rm -rf "$tmp"' EXIT
+    mkdir -p "$tmp/.cursor"
+    printf '%s\n' '{not json' > "$tmp/opencode.json"
+    cp "$ROOT/tests/fixtures/.mcp.json" "$tmp/.mcp.json"
+    cp "$ROOT/tests/fixtures/cursor-mcp.json" "$tmp/.cursor/mcp.json"
+    before="$(cat "$tmp/opencode.json")"
+
+    if "$SETUP" --path "$tmp" --all >/dev/null 2>"$tmp/stderr"; then status=0; else status=$?; fi
+    ((status != 0)) || fail "invalid JSON was accepted"
+    grep -qF "$tmp/opencode.json" "$tmp/stderr" || fail "error message omits config path"
+    [[ "$(cat "$tmp/opencode.json")" == "$before" ]] || fail "invalid config file was modified"
+  )
+  echo "PASS: smoke_invalid_json"
+}
+
+smoke_dry_run() {
+  local tmp
+  tmp="$(mktemp -d)"
+  (
+    trap 'rm -rf "$tmp"' EXIT
+    mkdir -p "$tmp/.cursor"
+    cp "$ROOT/tests/fixtures/opencode.json" "$tmp/opencode.json"
+    cp "$ROOT/tests/fixtures/.mcp.json" "$tmp/.mcp.json"
+    cp "$ROOT/tests/fixtures/cursor-mcp.json" "$tmp/.cursor/mcp.json"
+    (cd "$tmp" && sha256sum opencode.json .mcp.json .cursor/mcp.json > before.sha)
+
+    "$SETUP" --path "$tmp" --all --dry-run >/dev/null 2>"$tmp/stderr"
+    (cd "$tmp" && sha256sum -c before.sha >/dev/null) || fail "dry run changed config bytes"
+    grep -q "would write" "$tmp/stderr" || fail "dry run printed no planned-write notice"
+  )
+  echo "PASS: smoke_dry_run"
+}
+
 smoke_config_merge
+smoke_conflicting_entry
+smoke_invalid_json
+smoke_dry_run
