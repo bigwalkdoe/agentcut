@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="."
+want_opencode=0
+want_claude=0
+want_cursor=0
+want_all=0
+dry_run=0
+force=0
+
+while (($#)); do
+  case "$1" in
+    --path) root="$2"; shift 2 ;;
+    --opencode) want_opencode=1; shift ;;
+    --claude) want_claude=1; shift ;;
+    --cursor) want_cursor=1; shift ;;
+    --all) want_all=1; shift ;;
+    --dry-run) dry_run=1; shift ;;
+    --force) force=1; shift ;;
+    *) echo "cut-setup: unknown option: $1" >&2; exit 2 ;;
+  esac
+done
+
+if ((want_all == 1 || (want_opencode + want_claude + want_cursor) == 0)); then
+  want_opencode=1
+  want_claude=1
+  want_cursor=1
+fi
+
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "cut-setup: python3 is required to merge JSON config files" >&2
+  exit 2
+fi
+
+merge_config() {
+  local path="$1" host="$2"
+  python3 - "$path" "$host" <<'PY'
+import json, os, sys
+
+path, host = sys.argv[1], sys.argv[2]
+with open(path, encoding="utf-8") as handle:
+    cfg = json.load(handle)
+
+if host == "opencode":
+    container = cfg.setdefault("mcp", {}).setdefault("servers", {})
+    entries = {
+        "treecut": {"type": "local", "command": ["treecut", "mcp"]},
+        "logcut": {"type": "local", "command": ["logcut", "mcp"]},
+    }
+else:
+    container = cfg.setdefault("mcpServers", {})
+    entries = {
+        "treecut": {"command": "treecut", "args": ["mcp"]},
+        "logcut": {"command": "logcut", "args": ["mcp"]},
+    }
+
+container.update(entries)
+rendered = json.dumps(cfg, indent=2, sort_keys=True) + "\n"
+with open(path, encoding="utf-8") as handle:
+    current = handle.read()
+if current != rendered:
+    tmp = path + ".cut-setup.tmp"
+    with open(tmp, "w", encoding="utf-8") as handle:
+        handle.write(rendered)
+    os.replace(tmp, path)
+PY
+}
+
+mkdir -p "$root/.cursor"
+if ((want_opencode)); then merge_config "$root/opencode.json" opencode; fi
+if ((want_claude)); then merge_config "$root/.mcp.json" claude; fi
+if ((want_cursor)); then merge_config "$root/.cursor/mcp.json" cursor; fi
