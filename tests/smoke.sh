@@ -149,7 +149,29 @@ smoke_unmanaged_command() {
   echo "PASS: smoke_unmanaged_command"
 }
 
+smoke_fresh_directory() {
+  local tmp file
+  tmp="$(mktemp -d)"
+  (
+    trap 'rm -rf "$tmp"' EXIT
+    "$SETUP" --path "$tmp" --all >/dev/null
+    python3 - "$tmp/opencode.json" "$tmp/.mcp.json" "$tmp/.cursor/mcp.json" <<'PY'
+import json, sys
+opencode, claude, cursor = (json.load(open(p)) for p in sys.argv[1:4])
+assert opencode["mcp"]["servers"]["treecut"]["command"] == ["treecut", "mcp"], "fresh opencode config missing treecut"
+assert opencode["mcp"]["servers"]["logcut"]["command"] == ["logcut", "mcp"], "fresh opencode config missing logcut"
+assert claude["mcpServers"]["treecut"]["args"] == ["mcp"], "fresh claude config missing treecut"
+assert cursor["mcpServers"]["logcut"]["args"] == ["mcp"], "fresh cursor config missing logcut"
+PY
+    for file in "$tmp/.opencode/commands/cut-debug.md" "$tmp/.claude/commands/cut-debug.md" "$tmp/.cursor/rules/cut-debug.mdc"; do
+      [[ -f "$file" ]] || fail "missing command file in fresh directory: $file"
+    done
+  )
+  echo "PASS: smoke_fresh_directory"
+}
+
 smoke_config_merge
+smoke_fresh_directory
 smoke_conflicting_entry
 smoke_invalid_json
 smoke_dry_run

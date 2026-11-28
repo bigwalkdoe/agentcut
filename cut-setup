@@ -42,6 +42,8 @@ path, host, dry_run = sys.argv[1], sys.argv[2], sys.argv[3]
 try:
     with open(path, encoding="utf-8") as handle:
         cfg = json.load(handle)
+except FileNotFoundError:
+    cfg = {}
 except (OSError, json.JSONDecodeError) as exc:
     print(f"cut-setup: cannot read {path}: {exc}", file=sys.stderr)
     sys.exit(2)
