@@ -2,6 +2,16 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+
+# Optional license enforcement for paid distribution builds.
+if [[ "${DEVTOOLS_ENFORCE:-0}" == "1" ]]; then
+  : "${DEVTOOLS_LICENSE_KEY:?DEVTOOLS_ENFORCE=1 but DEVTOOLS_LICENSE_KEY is not set}"
+  LICENSE_SERVER="${LICENSE_SERVER:-https://devtools-licensing.fly.dev}"
+  if ! curl -fsS "$LICENSE_SERVER/license/validate?key=$DEVTOOLS_LICENSE_KEY" | grep -q '"valid":true'; then
+    echo "agentcut: invalid or expired license key" >&2
+    exit 1
+  fi
+fi
 TREECUT_VERSION="v0.4.4"
 LOGCUT_VERSION="v0.3.0"
 AGENTCUT_VERSION="v0.1.0"
