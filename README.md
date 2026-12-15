@@ -62,3 +62,7 @@ The command tells the agent to slice the failing output with `logcut`, take the 
 ## Status
 
 agentcut v0.1.0 is not published yet: the Homebrew formula carries a placeholder checksum and the install URLs use the v0.1.0 tag. Until the release is tagged and published, run the scripts from a checkout and use the per-tool installers in the treecut and logcut READMEs.
+
+## License
+
+Free to use locally. If you use Treecut/Logcut in commercial or team workflows, get the [Arcvanti Devtools Bundle](https://devtools-licensing.fly.dev/catalog/) (covers all tools, including Treecut and Logcut).
