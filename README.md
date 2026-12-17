@@ -65,4 +65,4 @@ agentcut v0.1.0 is not published yet: the Homebrew formula carries a placeholder
 
 ## License
 
-Free to use locally. If you use Treecut/Logcut in commercial or team workflows, get the [Arcvanti Devtools Bundle](https://devtools-licensing.fly.dev/catalog/) (covers all tools, including Treecut and Logcut).
+Free to use locally. If you use Treecut/Logcut in commercial or team workflows, get the [Arcvanti Devtools Bundle](https://arcvanti-devtools.fly.dev/catalog/) (covers all tools, including Treecut and Logcut).
