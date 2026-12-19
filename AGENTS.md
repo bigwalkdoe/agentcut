@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`agentcut`
+One command to install both slicers. One command to wire them into your agent.
 
 ## Architecture
 
@@ -12,6 +12,7 @@ Top-level layout:
 - `.gitleaks.toml`
 - `.secrets.baseline`
 - `.superpowers`
+- `AGENTS.md`
 - `LICENSE`
 - `README.md`
 - `cut-setup`
@@ -36,7 +37,7 @@ is whatever CI runs on the default branch.
 - Keep changes minimal, focused, and reviewable.
 - Match the surrounding style, naming, and error-handling patterns.
 - Add or update tests for behavior changes; do not skip failing tests without explanation.
-- Update docs/AGENTS.md when build/test commands or architecture change materially.
+- Update this file when build/test commands or architecture change materially.
 - Commit atomically with a clear message; do not mix unrelated refactors.
 
 ## Security
