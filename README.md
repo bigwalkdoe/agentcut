@@ -1,8 +1,21 @@
-# agentcut
+<div align="center">
+
+# `agentcut`
 
 **One command to install both slicers. One command to wire them into your agent.**
 
-[`treecut`](https://github.com/bigwalkdoe/treecut) slices AST and call-graph context. [`logcut`](https://github.com/bigwalkdoe/logcut) slices runtime crashes, logs, and compiler errors. `agentcut` installs both binaries and writes a merged MCP configuration plus a `/cut-debug` slash command that chains them:
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
+[![Shell](https://img.shields.io/badge/made_with-Shell-4EAA25.svg)](install.sh)
+
+[Why](#why) • [Install](#install) • [Setup](#setup) • [Usage](#usage) • [Status](#status) • [License](#license)
+
+</div>
+
+---
+
+## Why agentcut?
+
+`treecut` slices AST and call-graph context. `logcut` slices runtime crashes, logs, and compiler errors. `agentcut` installs both binaries and writes a merged MCP configuration plus a `/cut-debug` slash command that chains them:
 
 ```text
 failing command → logcut report (redacted errors + path:line)
