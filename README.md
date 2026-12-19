@@ -4,7 +4,7 @@
 
 **One command to install both slicers. One command to wire them into your agent.**
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](#license)
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-blue.svg)](#license)
 [![Shell](https://img.shields.io/badge/made_with-Shell-4EAA25.svg)](install.sh)
 
 [Why](#why) • [Install](#install) • [Setup](#setup) • [Usage](#usage) • [Status](#status) • [License](#license)
@@ -78,4 +78,12 @@ agentcut v0.1.0 is not published yet: the Homebrew formula carries a placeholder
 
 ## License
 
-Free to use locally. If you use Treecut/Logcut in commercial or team workflows, get the [Arcvanti Devtools Bundle](https://arcvanti-devtools.fly.dev/catalog/) (covers all tools, including Treecut and Logcut).
+Proprietary. Copyright (c) 2026 bigwalkdoe. All rights reserved.
+No use, copy, modify, distribute, or sublicense rights are granted except
+under a commercial license agreement. Commercial licenses:
+https://arcvanti-devtools.fly.dev/catalog/
+
+## Commercial License
+
+Evaluate locally. If you use Treecut/Logcut in commercial or team workflows, get the [Arcvanti Devtools Bundle](https://arcvanti-devtools.fly.dev/catalog/) (covers all tools, including Treecut and Logcut).
+
