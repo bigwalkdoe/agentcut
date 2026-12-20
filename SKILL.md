@@ -26,6 +26,8 @@ cut-setup --all                        # wire OpenCode, Claude Code and Cursor
 cut-setup --path /path/to/repo --dry-run   # preview a single repo first
 ```
 
+On Windows, the setup script is `cut-setup.ps1` and takes PowerShell switches: `cut-setup.ps1 -All` wires all hosts, and `cut-setup.ps1 -Path C:\path\to\repo -DryRun` previews a single repo first.
+
 - Installs pinned releases (treecut v0.4.4, logcut v0.3.0) and verifies each download against its published SHA-256.
 - `AGENTCUT_BIN_DIR` - install directory (default `$HOME/.local/bin` on Unix, `%LOCALAPPDATA%\agentcut\bin` on Windows).
 
@@ -63,4 +65,4 @@ cut-setup --path /path/to/repo --dry-run   # preview a single repo first
 
 - **OpenCode v2**: `opencode.json` (`mcp.servers`) + `.opencode/commands/cut-debug.md`.
 - **Claude Code**: `.mcp.json` + `.claude/commands/cut-debug.md`.
-- **Cursor**: `.cursor/mcp.json` + `.cursor/rules/cut-debug.mdc`.
+- **Cursor**: `.cursor/mcp.json` + `.cursor/commands/cut-debug.md`.

@@ -135,8 +135,7 @@ description: Debug a failure with logcut and treecut
 fi
 if ((want_cursor)); then
   merge_config "$root/.cursor/mcp.json" cursor
-  write_command "$root/.cursor/rules/cut-debug.mdc" '---
+  write_command "$root/.cursor/commands/cut-debug.md" '---
 description: Debug a failure with logcut and treecut
-alwaysApply: false
 ---'
 fi

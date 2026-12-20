@@ -110,12 +110,6 @@ $frontMatter = @'
 description: Debug a failure with logcut and treecut
 ---
 '@
-$cursorFrontMatter = @'
----
-description: Debug a failure with logcut and treecut
-alwaysApply: false
----
-'@
 
 if ($OpenCode) {
     Merge-Config (Join-Path $Path "opencode.json") "opencode"
@@ -127,5 +121,5 @@ if ($Claude) {
 }
 if ($Cursor) {
     Merge-Config (Join-Path $Path ".cursor\mcp.json") "cursor"
-    Write-CommandFile (Join-Path $Path ".cursor\rules\cut-debug.mdc") $cursorFrontMatter
+    Write-CommandFile (Join-Path $Path ".cursor\commands\cut-debug.md") $frontMatter
 }
