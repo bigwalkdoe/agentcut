@@ -13,7 +13,7 @@
 
 3. Confirm `opencode.json` has `mcp.servers.treecut` with `command = @("treecut", "mcp")` and `mcp.servers.logcut` with `command = @("logcut", "mcp")`, and that the unrelated keys are still present.
 4. Confirm `.mcp.json` and `.cursor\mcp.json` each have `mcpServers.treecut` and `mcpServers.logcut` with `command` and `args = @("mcp")`, plus their unrelated keys.
-5. Confirm `.opencode\commands\cut-debug.md`, `.claude\commands\cut-debug.md`, and `.cursor\rules\cut-debug.mdc` exist and each starts its body with `<!-- managed by agentcut -->` and mentions `logcut`, `treecut slice_symbol`, and `path:line`.
+5. Confirm `.opencode\commands\cut-debug.md`, `.claude\commands\cut-debug.md`, and `.cursor\commands\cut-debug.md` exist and each starts its body with `<!-- managed by agentcut -->` and mentions `logcut`, `treecut slice_symbol`, and `path:line`.
 6. Snapshot the three config files (e.g. `Get-FileHash`), rerun the same command, and confirm the hashes are unchanged.
 7. Put `personal notes` into `.claude\commands\cut-debug.md`, rerun without `-Force`, and confirm the file is unchanged; rerun with `-Force` and confirm the managed header appears.
 

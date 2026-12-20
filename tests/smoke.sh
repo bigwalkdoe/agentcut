@@ -117,7 +117,7 @@ smoke_chained_command() {
     cp "$ROOT/tests/fixtures/cursor-mcp.json" "$tmp/.cursor/mcp.json"
 
     "$SETUP" --path "$tmp" --all >/dev/null
-    for file in "$tmp/.opencode/commands/cut-debug.md" "$tmp/.claude/commands/cut-debug.md" "$tmp/.cursor/rules/cut-debug.mdc"; do
+    for file in "$tmp/.opencode/commands/cut-debug.md" "$tmp/.claude/commands/cut-debug.md" "$tmp/.cursor/commands/cut-debug.md"; do
       [[ -f "$file" ]] || fail "missing command file: $file"
       grep -q "managed by agentcut" "$file" || fail "missing managed header: $file"
       grep -q "logcut" "$file" || fail "missing logcut step: $file"
@@ -163,7 +163,7 @@ assert opencode["mcp"]["servers"]["logcut"]["command"] == ["logcut", "mcp"], "fr
 assert claude["mcpServers"]["treecut"]["args"] == ["mcp"], "fresh claude config missing treecut"
 assert cursor["mcpServers"]["logcut"]["args"] == ["mcp"], "fresh cursor config missing logcut"
 PY
-    for file in "$tmp/.opencode/commands/cut-debug.md" "$tmp/.claude/commands/cut-debug.md" "$tmp/.cursor/rules/cut-debug.mdc"; do
+    for file in "$tmp/.opencode/commands/cut-debug.md" "$tmp/.claude/commands/cut-debug.md" "$tmp/.cursor/commands/cut-debug.md"; do
       [[ -f "$file" ]] || fail "missing command file in fresh directory: $file"
     done
   )
