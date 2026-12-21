@@ -52,13 +52,15 @@ cut-setup --all                     # or --opencode / --claude / --cursor
 cut-setup --path /path/to/repo --dry-run
 ```
 
+On Windows, the setup script is `cut-setup.ps1` and takes PowerShell switches: `cut-setup.ps1 -All` wires all hosts, and `cut-setup.ps1 -Path C:\path\to\repo -DryRun` previews a single repo first.
+
 `cut-setup` adds both MCP servers to each host's config without touching unrelated keys, and writes a `/cut-debug` command for that host:
 
 | Host | MCP config | Slash command |
 | --- | --- | --- |
 | OpenCode v2 | `opencode.json` (`mcp.servers`) | `.opencode/commands/cut-debug.md` |
 | Claude Code | `.mcp.json` | `.claude/commands/cut-debug.md` |
-| Cursor | `.cursor/mcp.json` | `.cursor/rules/cut-debug.mdc` |
+| Cursor | `.cursor/mcp.json` | `.cursor/commands/cut-debug.md` |
 
 Existing entries with a different command are kept with a warning; existing command files are only replaced if agentcut manages them or you pass `--force`.
 
@@ -86,4 +88,14 @@ https://arcvanti-devtools.fly.dev/catalog/
 ## Commercial License
 
 Evaluate locally. If you use Treecut/Logcut in commercial or team workflows, get the [Arcvanti Devtools Bundle](https://arcvanti-devtools.fly.dev/catalog/) (covers all tools, including Treecut and Logcut).
+
+### Activate a license
+
+```bash
+export DEVTOOLS_LICENSE_KEY="your-license-key"
+export DEVTOOLS_ENFORCE=1
+./install.sh
+```
+
+License validation is opt-in. When `DEVTOOLS_ENFORCE=1`, `install.sh` validates the key once at startup against the Arcvanti license server (`LICENSE_SERVER` overrides the default). When unset, no license check runs.
 

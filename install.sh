@@ -7,7 +7,14 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 if [[ "${DEVTOOLS_ENFORCE:-0}" == "1" ]]; then
   : "${DEVTOOLS_LICENSE_KEY:?DEVTOOLS_ENFORCE=1 but DEVTOOLS_LICENSE_KEY is not set}"
   LICENSE_SERVER="${LICENSE_SERVER:-https://arcvanti-devtools.fly.dev}"
-  if ! curl -fsS "$LICENSE_SERVER/license/validate?key=$DEVTOOLS_LICENSE_KEY" | grep -q '"valid":true'; then
+  LICENSE_SERVER="${LICENSE_SERVER%/}"
+  case "$LICENSE_SERVER" in
+    https://*|http://localhost*|http://127.0.0.1*|http://[::1]*) ;;
+    *) echo "agentcut: LICENSE_SERVER must use https" >&2; exit 1 ;;
+  esac
+  response=$(curl -fsS --max-time 10 -X POST "${LICENSE_SERVER}/license/validate"     -H 'Content-Type: application/json'     -d "{"key":"${DEVTOOLS_LICENSE_KEY}","product":"agentcut"}" 2>/dev/null) || {
+    echo "agentcut: license server unreachable" >&2; exit 1; }
+  if ! printf '%s' "$response" | grep -q '"valid"[[:space:]]*:[[:space:]]*true'; then
     echo "agentcut: invalid or expired license key" >&2
     exit 1
   fi
